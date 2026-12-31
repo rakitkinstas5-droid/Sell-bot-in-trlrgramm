@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Bot Studio — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0d12;
+      --bg2:#121621;
+      --card:#161b28;
+      --card2:#1b2232;
+      --text:#f3f5f9;
+      --muted:#9aa3b2;
+      --line:rgba(255,255,255,.08);
+      --accent:#7c5cff;
+      --accent2:#4fd1c5;
+      --gold:#ffcc4d;
+      --danger:#ff6b6b;
+      --ok:#3ddc97;
+      --shadow:0 10px 30px rgba(0,0,0,.28);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:radial-gradient(1200px 500px at 20% -10%, rgba(124,92,255,.25), transparent 60%),
+      radial-gradient(900px 400px at 100% 0%, rgba(79,209,197,.16), transparent 55%), var(--bg); color:var(--text); font-family:'Manrope',system-ui,-apple-system,sans-serif; min-height:100%;}
+    body{padding-bottom:90px;}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:860px;margin:0 auto;padding:16px;}
+    .hero{
+      position:relative; overflow:hidden; border:1px solid var(--line); background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius:28px; padding:22px; box-shadow:var(--shadow); margin-top:8px;
+    }
+    .hero-top{display:flex;gap:14px;align-items:center;justify-content:space-between;}
+    .brand{display:flex;gap:14px;align-items:center;}
+    .logo{
+      width:56px;height:56px;border-radius:18px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),#a78bfa 55%, #5eead4);
+      box-shadow:0 8px 24px rgba(124,92,255,.35); font-size:26px; font-weight:800;
+    }
+    .brand h1{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.02em}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+      background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.28); color:#d9d2ff; font-size:12px; font-weight:700;
+      white-space:nowrap;
+    }
+    .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:18px;}
+    .hero-card{
+      background:rgba(0,0,0,.18); border:1px solid var(--line); border-radius:22px; padding:18px;
+    }
+    .hero-card h2{margin:0 0 8px;font-size:20px;letter-spacing:-.02em}
+    .hero-card p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+    .stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:12px;}
+    .stat .num{font-size:20px;font-weight:800}
+    .stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+    .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+    .btn{
+      appearance:none;border:none;cursor:pointer;border-radius:14px;padding:13px 16px;font-weight:800;font-size:14px;
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:.18s transform,.18s opacity,.18s background;
+      font-family:inherit;
+    }
+    .btn:active{transform:translateY(1px) scale(.99)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),#6d4de6); color:white; box-shadow:0 8px 22px rgba(124,92,255,.32);}
+    .btn-secondary{background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line);}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line);}
+    .btn-gold{background:linear-gradient(135deg,#ffcc4d,#ffb300); color:#2a1d00;}
+    .btn-sm{padding:9px 12px;font-size:12px;border-radius:12px}
+    .section{margin-top:18px;}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px;}
+    .section-head h3{margin:0;font-size:18px;letter-spacing:-.01em}
+    .section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.02));
+      border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.12);
+    }
+    .card-title{font-weight:800;font-size:15px;margin:0 0 6px}
+    .card-text{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
+    .shop-item{display:flex;flex-direction:column;gap:10px;}
+    .shop-top{display:flex;gap:12px;align-items:flex-start;}
+    .shop-icon{
+      width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(79,209,197,.2));
+      display:grid;place-items:center;font-size:22px;flex:0 0 auto;border:1px solid var(--line);
+    }
+    .price{margin-left:auto;font-weight:800;color:#ffe28a;font-size:13px;white-space:nowrap}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+    .badge.ok{color:#bff3db;background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.2)}
+    .reviews{display:flex;flex-direction:column;gap:10px;}
+    .review{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px;}
+    .review-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+    .avatar{
+      width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#5b6cff,#8b5cf6);
+      display:grid;place-items:center;font-weight:800;font-size:14px;overflow:hidden;flex:0 0 auto;border:1px solid var(--line);
+    }
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .rname{font-weight:800;font-size:14px}
+    .rmeta{color:var(--muted);font-size:12px}
+    .stars{color:#ffcc4d;letter-spacing:2px;font-size:13px;margin-left:auto}
+    .review-text{color:#dbe1ea;font-size:14px;line-height:1.55;white-space:pre-wrap}
+    .form{display:flex;flex-direction:column;gap:10px;}
+    .input, textarea, select{
+      width:100%; background:#0f1320; color:var(--text); border:1px solid rgba(255,255,255,.1); border-radius:14px;
+      padding:13px 14px; font:inherit; outline:none; transition:.15s border,.15s box-shadow;
+    }
+    .input:focus, textarea:focus, select:focus{border-color:rgba(124,92,255,.7); box-shadow:0 0 0 4px rgba(124,92,255,.12)}
+    textarea{min-height:110px;resize:vertical}
+    .row{display:flex;gap:10px;}
+    .row > *{flex:1}
+    .muted{color:var(--muted)}
+    .divider{height:1px;background:var(--line);margin:14px 0}
+    .profile{
+      display:flex;gap:14px;align-items:center;
+    }
+    .profile .avatar{width:64px;height:64px;font-size:22px;border-radius:22px}
+    .profile-name{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .profile-sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .idpill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12px;color:#d6dbe5;font-weight:700}
+    /* Cool admin checkmark (not sticker) */
+    .verify{
+      width:22px;height:22px;display:inline-block;flex:0 0 auto;position:relative;vertical-align:middle;
+      filter:drop-shadow(0 4px 10px rgba(79,209,197,.35));
+    }
+    .verify svg{width:22px;height:22px;display:block}
+    .nav{
+      position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px 18px;
+      background:linear-gradient(180deg, rgba(11,13,18,0), rgba(11,13,18,.92) 30%, rgba(11,13,18,.98));
+      backdrop-filter: blur(10px);
+    }
+    .nav-inner{
+      max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+      background:rgba(22,27,40,.9); border:1px solid var(--line); border-radius:22px; padding:8px; box-shadow:var(--shadow);
+    }
+    .nav-btn{
+      background:transparent;border:none;color:var(--muted);padding:10px 6px;border-radius:14px;font:inherit;font-size:11px;font-weight:800;
+      display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;
+    }
+    .nav-btn .ico{font-size:18px;line-height:1}
+    .nav-btn.active{color:var(--text);background:rgba(124,92,255,.16);box-shadow:inset 0 0 0 1px rgba(124,92,255,.25)}
+    .page{display:none;animation:fade .18s ease}
+    .page.active{display:block}
+    @keyframes fade{from{opacity:.6;transform:translateY(2px)}to{opacity:1;transform:none}}
+    .adm-fab{
+      position:fixed;right:16px;bottom:92px;z-index:40;width:46px;height:46px;border-radius:50%;
+      border:1px solid rgba(255,255,255,.14); background:rgba(20,24,35,.72); color:#cfd5e2;
+      font-weight:800;font-size:12px;letter-spacing:.02em; cursor:pointer; backdrop-filter: blur(8px);
+      box-shadow:0 8px 20px rgba(0,0,0,.28);
+    }
+    .adm-fab:hover{background:rgba(124,92,255,.22);color:white}
+    .modal{
+      position:fixed;inset:0;background:rgba(5,7,10,.56);display:none;align-items:center;justify-content:center;z-index:60;padding:16px;
+    }
+    .modal.show{display:flex}
+    .modal-card{
+      width:min(520px,100%); background:#141925; border:1px solid var(--line); border-radius:24px; padding:18px; box-shadow:var(--shadow);
+    }
+    .modal-card h3{margin:0 0 6px;font-size:20px}
+    .modal-card p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;}
+    .empty{padding:20px;border:1px dashed rgba(255,255,255,.14);border-radius:16px;color:var(--muted);text-align:center;font-size:14px}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .order{padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .order-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+    .order-id{font-weight:800;font-size:14px}
+    .order-meta{font-size:12px;color:var(--muted);margin-top:3px}
+    .order-text{font-size:14px;line-height:1.55;color:#dbe1ea;white-space:pre-wrap}
+    .status{padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line)}
+    .status.new{color:#ffd88a;background:rgba(255,204,77,.1);border-color:rgba(255,204,77,.2)}
+    .status.done{color:#bff3db;background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.2)}
+    .admin-only-note{font-size:12px;color:var(--muted);margin-top:8px}
+    .toast{
+      position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:#1f2636;color:white;padding:12px 16px;border-radius:14px;
+      border:1px solid var(--line); box-shadow:var(--shadow); font-size:14px; z-index:80; display:none; max-width:min(560px, calc(100vw - 32px));
+    }
+    .toast.show{display:block}
+    @media (max-width:700px){
+      .hero-grid{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr 1fr 1fr}
+      .brand h1{font-size:22px}
+    }
+    @media (max-width:420px){
+      .stats{grid-template-columns:1fr;gap:8px}
+      .row{flex-direction:column}
+      .nav-btn{font-size:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="logo">B</div>
+          <div>
+            <h1>Bot Studio</h1>
+            <p>Мини-приложение по созданию и продаже ботов</p>
+          </div>
+        </div>
+        <div class="pill">⚡ Быстро • Под ключ</div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-card">
+          <h2>Сделаем бота под вашу задачу</h2>
+          <p>Магазин готовых решений, индивидуальные заказы, отзывы клиентов и профиль внутри одного удобного mini app.</p>
+          <div class="cta-row">
+            <button class="btn btn-primary" onclick="showPage('order', document.querySelector('[data-page=order]'))">🚀 Заказать бота</button>
+            <button class="btn btn-secondary" onclick="showPage('shop', document.querySelector('[data-page=shop]'))">🛍 Магазин ботов</button>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="stats">
+            <div class="stat"><div class="num" id="statReviews">0</div><div class="lbl">отзывов</div></div>
+            <div class="stat"><div class="num" id="statShop">0</div><div class="lbl">ботов в магазине</div></div>
+            <div class="stat"><div class="num" id="statOrders">0</div><div class="lbl">ваших заказов</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="muted" style="font-size:13px;line-height:1.55">Поддержка: <a href="https://t.me/userfaysel" target="_blank" style="color:#cfc6ff;font-weight:700">@userfaysel</a></div>
+        </div>
+      </div>
+    </div>
+    <!-- HOME / SHOP PREVIEW -->
+    <div id="page-home" class="page active">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h3>Магазин ботов</h3>
+            <p>Готовые решения — можно купить и запустить</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('shop', document.querySelector('[data-page=shop]'))">Все</button>
+        </div>
+        <div id="homeShop" class="grid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h3>Отзывы</h3>
+            <p>Что говорят клиенты</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('reviews', document.querySelector('[data-page=reviews]'))">Все</button>
+        </div>
+        <div id="homeReviews" class="reviews"></div>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <div id="page-shop" class="page">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h3>Магазин ботов</h3>
+            <p>Выберите готового бота или закажите свой</p>
+          </div>
+        </div>
+        <div id="shopList" class="grid"></div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div id="page-reviews" class="page">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h3>Отзывы</h3>
+            <p>Оставьте отзыв — его увидят все</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="form">
+            <div class="row">
+              <select id="reviewRating" class="input">
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4">⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+              </select>
+            </div>
+            <textarea id="reviewText" placeholder="Напишите ваш отзыв..."></textarea>
+            <button class="btn btn-primary" onclick="submitReview()">Отправить отзыв</button>
+          </div>
+        </div>
+        <div id="reviewsList" class="reviews"></div>
+      </div>
+    </div>
+
+    <!-- ORDER -->
+    <div id="page-order" class="page">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h3>Заказать бота</h3>
+            <p>Опишите задачу — заказ придёт администратору</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form">
+            <textarea id="orderText" placeholder="Какого бота хотите? Напишите функции, кнопки, пример, бюджет..."></textarea>
+            <button class="btn btn-primary" onclick="submitOrder()">📩 Отправить заказ</button>
+            <div class="admin-only-note">Заказ отправляется администратору (ID 777).</div>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:14px;">
+          <div class="section-head">
+            <div>
+              <h3>Мои заказы</h3>
+              <p>Ваши последние заявки</p>
+            </div>
+          </div>
+          <div id="myOrders" class="list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h3>Профиль</h3>
+            <p>Ваш аккаунт в mini app</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="profile">
+            <div class="avatar" id="profileAvatar">U</div>
+            <div style="min-width:0">
+              <div class="profile-name">
+                <span id="profileName">Пользователь</span>
+                <span id="profileVerify" style="display:none" class="verify" title="Администрация">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 2L14.9 3.3L18 3.6L19.6 6.3L22 8.2L21.3 11.3L22 14.4L19.6 16.3L18 19L14.9 19.3L12 20.6L9.1 19.3L6 19L4.4 16.3L2 14.4L2.7 11.3L2 8.2L4.4 6.3L6 3.6L9.1 3.3L12 2Z" fill="url(#g1)"/>
+                    <path d="M8.4 11.7L10.7 14L15.8 8.9" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                      <linearGradient id="g1" x1="2" y1="2" x2="22" y2="20" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#5EEAD4"/>
+                        <stop offset="1" stop-color="#7C5CFF"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </span>
+              </div>
+              <div class="profile-sub" id="profileUsername">@username</div>
+              <div class="idpill">🆔 ID: <span id="profileId">-</span></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="row">
+            <div class="card" style="padding:14px;background:rgba(255,255,255,.03)">
+              <div class="muted" style="font-size:12px">Монеты</div>
+              <div style="font-size:24px;font-weight:800;margin-top:4px">🪙 <span id="profileCoins">0</span></div>
+            </div>
+            <div class="card" style="padding:14px;background:rgba(255,255,255,.03)">
+              <div class="muted" style="font-size:12px">Статус</div>
+              <div style="font-size:16px;font-weight:800;margin-top:8px" id="profileRole">Пользователь</div>
+            </div>
+          </div>
+          <div class="cta-row">
+            <button class="btn btn-gold" onclick="buyCoins()">🪙 Купить монеты</button>
+            <a class="btn btn-secondary" href="https://t.me/userfaysel" target="_blank">💬 Тех. поддержка</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ADMIN FAB -->
+  <button class="adm-fab" onclick="openAdmin()" title="Админ-панель">adm</button>
+
+  <!-- ADMIN MODAL -->
+  <div class="modal" id="adminModal" onclick="modalBgClose(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div id="adminLoginView">
+        <h3>Админ-панель</h3>
+        <p>Введите пароль для входа.</p>
+        <input id="adminPassword" class="input" type="password" placeholder="Пароль" />
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeAdmin()">Отмена</button>
+          <button class="btn btn-primary" onclick="adminLogin()">Войти</button>
+        </div>
+      </div>
+
+      <div id="adminPanelView" style="display:none">
+        <h3>Админ-панель</h3>
+        <p>Управление магазином и заказами. Заказы приходят админу (ID 777).</p>
+
+        <div class="section" style="margin-top:0">
+          <div class="section-head">
+            <div>
+              <h3 style="font-size:16px">Добавить бота в магазин</h3>
+            </div>
+          </div>
+          <div class="form">
+            <input id="shopTitle" class="input" placeholder="Название бота" />
+            <input id="shopPrice" class="input" placeholder="Цена (например 500₽ / 10 USDT)" />
+            <input id="shopPhoto" class="input" placeholder="URL картинки (необязательно)" />
+            <textarea id="shopDesc" placeholder="Описание бота" style="min-height:80px"></textarea>
+            <button class="btn btn-primary" onclick="addShopItem()">Добавить в магазин</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-head">
+          <div>
+            <h3 style="font-size:16px">Товары в магазине</h3>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadShop(true)">Обновить</button>
+        </div>
+        <div id="adminShopList" class="list"></div>
+
+        <div class="divider"></div>
+        <div class="section-head">
+          <div>
+            <h3 style="font-size:16px">Заказы</h3>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadAdminOrders()">Обновить</button>
+        </div>
+        <div id="adminOrders" class="list"></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="adminLogout()">Выйти</button>
+          <button class="btn btn-secondary" onclick="closeAdmin()">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-page="home" onclick="showPage('home', this)"><span class="ico">🏠</span><span>Главная</span></button>
+      <button class="nav-btn" data-page="shop" onclick="showPage('shop', this)"><span class="ico">🛍</span><span>Магазин</span></button>
+      <button class="nav-btn" data-page="reviews" onclick="showPage('reviews', this)"><span class="ico">⭐</span><span>Отзывы</span></button>
+      <button class="nav-btn" data-page="order" onclick="showPage('order', this)"><span class="ico">🚀</span><span>Заказать</span></button>
+      <button class="nav-btn" data-page="profile" onclick="showPage('profile', this)"><span class="ico">👤</span><span>Профиль</span></button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD_CLIENT = "5506"; // для UI; сервер тоже проверяет
+    const ADMIN_ID = 777;
+    const SUPPORT_URL = "https://t.me/userfaysel";
+
+    let TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    let tgUser = null;
+    let currentUser = null;
+    let adminAuthed = false;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function stars(n) {
+      n = Math.max(1, Math.min(5, Number(n)||5));
+      return '★★★★★'.slice(0,n) + '☆☆☆☆☆'.slice(0,5-n);
+    }
+
+    function getTgUser() {
+      if (TG && TG.initDataUnsafe && TG.initDataUnsafe.user) {
+        const u = TG.initDataUnsafe.user;
+        return {
+          tg_id: String(u.id),
+          name: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'User',
+          username: u.username || '',
+          avatar: u.photo_url || ''
+        };
+      }
+      // Browser fallback for testing
+      let local = localStorage.getItem('demo_tg_id');
+      if (!local) {
+        local = 'demo_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('demo_tg_id', local);
+      }
+      const name = localStorage.getItem('demo_name') || 'Гость';
+      return { tg_id: local, name, username: 'guest', avatar: '' };
+    }
+
+    async function api(path, opts={}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers||{}) },
+        ...opts
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || 'Ошибка запроса');
+      return data;
+    }
+
+    async function init() {
+      if (TG) {
+        try { TG.ready(); TG.expand(); } catch(e){}
+      }
+      tgUser = getTgUser();
+      await loadMe();
+      await Promise.all([loadShop(false), loadReviews(), loadMyOrders()]);
+    }
+
+    async function loadMe() {
+      const q = new URLSearchParams(tgUser).toString();
+      const data = await api('/api/me?' + q);
+      currentUser = data.user;
+      renderProfile();
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      const name = currentUser.name || 'Пользователь';
+      const username = currentUser.username ? '@' + currentUser.username : '@user';
+      const isAdmin = Number(currentUser.internal_id) === ADMIN_ID || currentUser.username === 'userfaysel';
+
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('profileUsername').textContent = username;
+      document.getElementById('profileId').textContent = currentUser.internal_id;
+      document.getElementById('profileCoins').textContent = currentUser.coins ?? 0;
+      document.getElementById('profileRole').textContent = isAdmin ? 'Администратор' : 'Пользователь';
+      document.getElementById('profileVerify').style.display = isAdmin ? 'inline-block' : 'none';
+
+      const av = document.getElementById('profileAvatar');
+      if (currentUser.avatar) {
+        av.innerHTML = '<img src="'+esc(currentUser.avatar)+'" alt="avatar">';
+      } else {
+        av.textContent = (name.trim()[0] || 'U').toUpperCase();
+      }
+    }
+
+    function showPage(page, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('page-' + page);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      if (page === 'shop') loadShop(false);
+      if (page === 'reviews') loadReviews();
+      if (page === 'order') loadMyOrders();
+      if (page === 'profile') loadMe();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    async function loadShop(renderAdmin=false) {
+      const data = await api('/api/shop');
+      const items = data.items || [];
+      document.getElementById('statShop').textContent = items.length;
+      const html = items.length ? items.map(item => `
+        <div class="card shop-item">
+          <div class="shop-top">
+            <div class="shop-icon">${item.photo ? '<img src="'+esc(item.photo)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px">' : '🤖'}</div>
+            <div style="min-width:0">
+              <div class="card-title">${esc(item.title)}</div>
+              <div class="card-text">${esc(item.description || 'Готовый бот под вашу задачу')}</div>
+            </div>
+            <div class="price">${esc(item.price || 'Цена по запросу')}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+            <span class="badge ok">В наличии</span>
+            <button class="btn btn-secondary btn-sm" onclick="orderPreset(${JSON.stringify(item.title).replace(/"/g,'&quot;')})">Заказать</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty" style="grid-column:1/-1">Пока нет товаров. Админ может добавить бота через панель <b>adm</b>.</div>';
+
+      document.getElementById('shopList').innerHTML = html;
+      document.getElementById('homeShop').innerHTML = items.length ? items.slice(0,2).map(item => `
+        <div class="card shop-item">
+          <div class="shop-top">
+            <div class="shop-icon">${item.photo ? '<img src="'+esc(item.photo)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px">' : '🤖'}</div>
+            <div style="min-width:0">
+              <div class="card-title">${esc(item.title)}</div>
+              <div class="card-text">${esc(item.description || 'Готовый бот под вашу задачу')}</div>
+            </div>
+            <div class="price">${esc(item.price || 'Цена по запросу')}</div>
+          </div>
+        </div>
+      `).join('') : '<div class="empty" style="grid-column:1/-1">Магазин пока пуст.</div>';
+
+      if (renderAdmin) {
+        document.getElementById('adminShopList').innerHTML = items.length ? items.map(item => `
+          <div class="order">
+            <div class="order-top">
+              <div>
+                <div class="order-id">${esc(item.title)}</div>
+                <div class="order-meta">${esc(item.price || '')}</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="deleteShopItem(${item.id})">Удалить</button>
+            </div>
+            <div class="order-text">${esc(item.description || '')}</div>
+          </div>
+        `).join('') : '<div class="empty">Товаров нет.</div>';
+      }
+    }
+
+    function orderPreset(title) {
+      showPage('order', document.querySelector('[data-page=order]'));
+      const ta = document.getElementById('orderText');
+      ta.value = `Хочу заказать бота: ${title}\n\nМои пожелания: `;
+      ta.focus();
+    }
+
+    async function loadReviews() {
+      const data = await api('/api/reviews');
+      const items = data.reviews || [];
+      document.getElementById('statReviews').textContent = items.length;
+      const html = items.length ? items.map(r => `
+        <div class="review">
+          <div class="review-head">
+            <div class="avatar">${r.avatar ? '<img src="'+esc(r.avatar)+'" alt="avatar">' : esc((r.name||'U').trim()[0]||'U').toUpperCase()}</div>
+            <div>
+              <div class="rname">${esc(r.name || 'Пользователь')}</div>
+              <div class="rmeta">${esc((r.created_at||'').slice(0,16))}</div>
+            </div>
+            <div class="stars">${stars(r.rating)}</div>
+          </div>
+          <div class="review-text">${esc(r.text)}</div>
+        </div>
+      `).join('') : '<div class="empty">Отзывов пока нет. Будьте первым!</div>';
+      document.getElementById('reviewsList').innerHTML = html;
+      document.getElementById('homeReviews').innerHTML = items.length ? items.slice(0,2).map(r => `
+        <div class="review">
+          <div class="review-head">
+            <div class="avatar">${r.avatar ? '<img src="'+esc(r.avatar)+'" alt="avatar">' : esc((r.name||'U').trim()[0]||'U').toUpperCase()}</div>
+            <div>
+              <div class="rname">${esc(r.name || 'Пользователь')}</div>
+              <div class="rmeta">${esc((r.created_at||'').slice(0,16))}</div>
+            </div>
+            <div class="stars">${stars(r.rating)}</div>
+          </div>
+          <div class="review-text">${esc(r.text)}</div>
+        </div>
+      `).join('') : '<div class="empty">Отзывов пока нет.</div>';
+    }
+
+    async function submitReview() {
+      const text = document.getElementById('reviewText').value.trim();
+      const rating = Number(document.getElementById('reviewRating').value || 5);
+      if (!text) return toast('Напишите текст отзыва');
+      await api('/api/reviews', {method:'POST', body: JSON.stringify({ tg_id: currentUser.tg_id, text, rating })});
+      document.getElementById('reviewText').value = '';
+      toast('Отзыв отправлен');
+      await loadReviews();
+    }
+
+    async function submitOrder() {
+      const text = document.getElementById('orderText').value.trim();
+      if (!text) return toast('Опишите, какого бота хотите');
+      await api('/api/orders', {method:'POST', body: JSON.stringify({ tg_id: currentUser.tg_id, text })});
+      document.getElementById('orderText').value = '';
+      toast('Заказ отправлен администратору (ID 777)');
+      await loadMyOrders();
+    }
+
+    async function loadMyOrders() {
+      if (!currentUser) return;
+      const data = await api('/api/orders?tg_id=' + encodeURIComponent(currentUser.tg_id));
+      const items = data.orders || [];
+      document.getElementById('statOrders').textContent = items.length;
+      document.getElementById('myOrders').innerHTML = items.length ? items.map(o => `
+        <div class="order">
+          <div class="order-top">
+            <div>
+              <div class="order-id">Заказ #${o.id}</div>
+              <div class="order-meta">${esc((o.created_at||'').slice(0,16))}</div>
+            </div>
+            <span class="status ${o.status === 'done' ? 'done' : 'new'}">${o.status === 'done' ? 'Готово' : 'Новый'}</span>
+          </div>
+          <div class="order-text">${esc(o.text)}</div>
+        </div>
+      `).join('') : '<div class="empty">У вас пока нет заказов.</div>';
+    }
+
+    function buyCoins() {
+      window.open(SUPPORT_URL, '_blank');
+      toast('Для покупки монет напишите @userfaysel');
+    }
+    function openAdmin() {
+      document.getElementById('adminModal').classList.add('show');
+      document.getElementById('adminPassword').value = '';
+      if (adminAuthed) {
+        document.getElementById('adminLoginView').style.display = 'none';
+        document.getElementById('adminPanelView').style.display = 'block';
+        loadShop(true);
+        loadAdminOrders();
+      } else {
+        document.getElementById('adminLoginView').style.display = 'block';
+        document.getElementById('adminPanelView').style.display = 'none';
+      }
+    }
+    function closeAdmin() { document.getElementById('adminModal').classList.remove('show'); }
+    function modalBgClose(e) { if (e.target.id === 'adminModal') closeAdmin(); }
+
+    async function adminLogin() {
+      const password = document.getElementById('adminPassword').value;
+      try {
+        const data = await api('/api/admin/login', {method:'POST', body: JSON.stringify({password})});
+        if (data.ok) {
+          adminAuthed = true;
+          sessionStorage.setItem('admin_pw', password);
+          document.getElementById('adminLoginView').style.display = 'none';
+          document.getElementById('adminPanelView').style.display = 'block';
+          toast('Вход в админ-панель выполнен');
+          await loadShop(true);
+          await loadAdminOrders();
+        }
+      } catch (e) {
+        toast(e.message || 'Неверный пароль');
+      }
+    }
+
+    function adminLogout() {
+      adminAuthed = false;
+      sessionStorage.removeItem('admin_pw');
+      document.getElementById('adminLoginView').style.display = 'block';
+      document.getElementById('adminPanelView').style.display = 'none';
+      toast('Вы вышли из админ-панели');
+    }
+
+    function getAdminPw() {
+      return sessionStorage.getItem('admin_pw') || '';
+    }
+
+    async function addShopItem() {
+      const title = document.getElementById('shopTitle').value.trim();
+      const price = document.getElementById('shopPrice').value.trim();
+      const photo = document.getElementById('shopPhoto').value.trim();
+      const description = document.getElementById('shopDesc').value.trim();
+      if (!title) return toast('Введите название бота');
+      try {
+        await api('/api/shop', {method:'POST', body: JSON.stringify({ password: getAdminPw(), title, price, photo, description })});
+        document.getElementById('shopTitle').value = '';
+        document.getElementById('shopPrice').value = '';
+        document.getElementById('shopPhoto').value = '';
+        document.getElementById('shopDesc').value = '';
+        toast('Бот добавлен в магазин');
+        await loadShop(true);
+      } catch (e) { toast(e.message); }
+    }
+
+    async function deleteShopItem(id) {
+      if (!confirm('Удалить товар из магазина?')) return;
+      try {
+        await api('/api/shop/delete', {method:'POST', body: JSON.stringify({ password: getAdminPw(), id })});
+        toast('Удалено');
+        await loadShop(true);
+      } catch(e) { toast(e.message); }
+    }
+
+    async function loadAdminOrders() {
+      try {
+        const data = await api('/api/orders?admin=1');
+        const items = data.orders || [];
+        document.getElementById('adminOrders').innerHTML = items.length ? items.map(o => `
+          <div class="order">
+            <div class="order-top">
+              <div>
+                <div class="order-id">Заказ #${o.id} — ${esc(o.name || 'User')} (ID ${esc(o.internal_id)})</div>
+                <div class="order-meta">${esc((o.created_at||'').slice(0,16))} • tg: ${esc(o.tg_id)}</div>
+              </div>
+              <span class="status ${o.status === 'done' ? 'done' : 'new'}">${o.status === 'done' ? 'Готово' : 'Новый'}</span>
+            </div>
+            <div class="order-text">${esc(o.text)}</div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="setOrderStatus(${o.id}, 'new')">Новый</button>
+              <button class="btn btn-secondary btn-sm" onclick="setOrderStatus(${o.id}, 'done')">Готово</button>
+            </div>
+          </div>
+        `).join('') : '<div class="empty">Заказов пока нет.</div>';
+      } catch(e) {
+        document.getElementById('adminOrders').innerHTML = '<div class="empty">Ошибка загрузки заказов.</div>';
+      }
+    }
+
+    async function setOrderStatus(id, status) {
+      try {
+        await api('/api/orders/status', {method:'POST', body: JSON.stringify({ password: getAdminPw(), id, status })});
+        toast('Статус обновлён');
+        await loadAdminOrders();
+      } catch(e) { toast(e.message); }
+    }
+
+    // Init
+    init().catch(err => {
+      console.error(err);
+      toast('Ошибка загрузки: ' + err.message);
+    });
+  </script>
+</body>
+</html>
